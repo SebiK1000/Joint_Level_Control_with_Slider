@@ -1,0 +1,688 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		286D7E202F62C0B00000BD05 /* ControlButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1D2F62C0B00000BD05 /* ControlButtons.swift */; };
+		286D7E212F62C0B00000BD05 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1C2F62C0B00000BD05 /* ContentView.swift */; };
+		286D7E222F62C0B00000BD05 /* ARViewContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1B2F62C0B00000BD05 /* ARViewContainer.swift */; };
+		286D7E232F62C0B00000BD05 /* StartTeleopButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1E2F62C0B00000BD05 /* StartTeleopButton.swift */; };
+		286D7E272F62C0B90000BD05 /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E252F62C0B90000BD05 /* NetworkManager.swift */; };
+		286D7E282F62C0B90000BD05 /* TeleopViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E242F62C0B90000BD05 /* TeleopViewModel.swift */; };
+		286D7E2C2F62C0BE0000BD05 /* TeleopCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E2A2F62C0BE0000BD05 /* TeleopCommand.swift */; };
+		2873CAD92F8665AF00AB0874 /* ARTrackingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2873CAD72F8665AB00AB0874 /* ARTrackingService.swift */; };
+		70A3FFC72BF3DA7900BFB3E4 /* Teleop_MITApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A3FFC62BF3DA7900BFB3E4 /* Teleop_MITApp.swift */; };
+		70A3FFCB2BF3DA7C00BFB3E4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 70A3FFCA2BF3DA7C00BFB3E4 /* Assets.xcassets */; };
+		70A3FFCF2BF3DA7C00BFB3E4 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 70A3FFCE2BF3DA7C00BFB3E4 /* Preview Assets.xcassets */; };
+		70A3FFD92BF3DA7C00BFB3E4 /* Teleop_MITTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A3FFD82BF3DA7C00BFB3E4 /* Teleop_MITTests.swift */; };
+		70A3FFE32BF3DA7C00BFB3E4 /* Teleop_MITUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A3FFE22BF3DA7C00BFB3E4 /* Teleop_MITUITests.swift */; };
+		70A3FFE52BF3DA7C00BFB3E4 /* Teleop_MITUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A3FFE42BF3DA7C00BFB3E4 /* Teleop_MITUITestsLaunchTests.swift */; };
+		84CA35822FDF02280023CE69 /* JointControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84CA35812FDF02280023CE69 /* JointControlPanel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		70A3FFD52BF3DA7C00BFB3E4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70A3FFBB2BF3DA7900BFB3E4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 70A3FFC22BF3DA7900BFB3E4;
+			remoteInfo = Teleop_MIT;
+		};
+		70A3FFDF2BF3DA7C00BFB3E4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70A3FFBB2BF3DA7900BFB3E4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 70A3FFC22BF3DA7900BFB3E4;
+			remoteInfo = Teleop_MIT;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		286D7E1B2F62C0B00000BD05 /* ARViewContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARViewContainer.swift; sourceTree = "<group>"; };
+		286D7E1C2F62C0B00000BD05 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		286D7E1D2F62C0B00000BD05 /* ControlButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlButtons.swift; sourceTree = "<group>"; };
+		286D7E1E2F62C0B00000BD05 /* StartTeleopButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartTeleopButton.swift; sourceTree = "<group>"; };
+		286D7E242F62C0B90000BD05 /* TeleopViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeleopViewModel.swift; sourceTree = "<group>"; };
+		286D7E252F62C0B90000BD05 /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
+		286D7E2A2F62C0BE0000BD05 /* TeleopCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeleopCommand.swift; sourceTree = "<group>"; };
+		2873CAD72F8665AB00AB0874 /* ARTrackingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARTrackingService.swift; sourceTree = "<group>"; };
+		70A3FFC32BF3DA7900BFB3E4 /* Teleop_MIT_fused.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Teleop_MIT_fused.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		70A3FFC62BF3DA7900BFB3E4 /* Teleop_MITApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teleop_MITApp.swift; sourceTree = "<group>"; };
+		70A3FFCA2BF3DA7C00BFB3E4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		70A3FFCC2BF3DA7C00BFB3E4 /* Teleop_MIT.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Teleop_MIT.entitlements; sourceTree = "<group>"; };
+		70A3FFCE2BF3DA7C00BFB3E4 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		70A3FFD42BF3DA7C00BFB3E4 /* Teleop_MIT_fusedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Teleop_MIT_fusedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		70A3FFD82BF3DA7C00BFB3E4 /* Teleop_MITTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teleop_MITTests.swift; sourceTree = "<group>"; };
+		70A3FFDE2BF3DA7C00BFB3E4 /* Teleop_MIT_fusedUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Teleop_MIT_fusedUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		70A3FFE22BF3DA7C00BFB3E4 /* Teleop_MITUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teleop_MITUITests.swift; sourceTree = "<group>"; };
+		70A3FFE42BF3DA7C00BFB3E4 /* Teleop_MITUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teleop_MITUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		84CA35812FDF02280023CE69 /* JointControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JointControlPanel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		70A3FFC02BF3DA7900BFB3E4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A3FFD12BF3DA7C00BFB3E4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A3FFDB2BF3DA7C00BFB3E4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		286D7E1F2F62C0B00000BD05 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				84CA35812FDF02280023CE69 /* JointControlPanel.swift */,
+				286D7E1B2F62C0B00000BD05 /* ARViewContainer.swift */,
+				286D7E1C2F62C0B00000BD05 /* ContentView.swift */,
+				286D7E1D2F62C0B00000BD05 /* ControlButtons.swift */,
+				286D7E1E2F62C0B00000BD05 /* StartTeleopButton.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		286D7E262F62C0B90000BD05 /* Managers */ = {
+			isa = PBXGroup;
+			children = (
+				286D7E242F62C0B90000BD05 /* TeleopViewModel.swift */,
+				286D7E252F62C0B90000BD05 /* NetworkManager.swift */,
+			);
+			path = Managers;
+			sourceTree = "<group>";
+		};
+		286D7E2B2F62C0BE0000BD05 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				286D7E2A2F62C0BE0000BD05 /* TeleopCommand.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		2873CADA2F8665C700AB0874 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				2873CAD72F8665AB00AB0874 /* ARTrackingService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		70A3FFBA2BF3DA7900BFB3E4 = {
+			isa = PBXGroup;
+			children = (
+				70A3FFC52BF3DA7900BFB3E4 /* Teleop_MIT */,
+				70A3FFD72BF3DA7C00BFB3E4 /* Teleop_MITTests */,
+				70A3FFE12BF3DA7C00BFB3E4 /* Teleop_MITUITests */,
+				70A3FFC42BF3DA7900BFB3E4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		70A3FFC42BF3DA7900BFB3E4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				70A3FFC32BF3DA7900BFB3E4 /* Teleop_MIT_fused.app */,
+				70A3FFD42BF3DA7C00BFB3E4 /* Teleop_MIT_fusedTests.xctest */,
+				70A3FFDE2BF3DA7C00BFB3E4 /* Teleop_MIT_fusedUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		70A3FFC52BF3DA7900BFB3E4 /* Teleop_MIT */ = {
+			isa = PBXGroup;
+			children = (
+				2873CADA2F8665C700AB0874 /* Services */,
+				286D7E262F62C0B90000BD05 /* Managers */,
+				286D7E2B2F62C0BE0000BD05 /* Models */,
+				286D7E1F2F62C0B00000BD05 /* Views */,
+				70A3FFC62BF3DA7900BFB3E4 /* Teleop_MITApp.swift */,
+				70A3FFCA2BF3DA7C00BFB3E4 /* Assets.xcassets */,
+				70A3FFCC2BF3DA7C00BFB3E4 /* Teleop_MIT.entitlements */,
+				70A3FFCD2BF3DA7C00BFB3E4 /* Preview Content */,
+			);
+			path = Teleop_MIT;
+			sourceTree = "<group>";
+		};
+		70A3FFCD2BF3DA7C00BFB3E4 /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				70A3FFCE2BF3DA7C00BFB3E4 /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		70A3FFD72BF3DA7C00BFB3E4 /* Teleop_MITTests */ = {
+			isa = PBXGroup;
+			children = (
+				70A3FFD82BF3DA7C00BFB3E4 /* Teleop_MITTests.swift */,
+			);
+			path = Teleop_MITTests;
+			sourceTree = "<group>";
+		};
+		70A3FFE12BF3DA7C00BFB3E4 /* Teleop_MITUITests */ = {
+			isa = PBXGroup;
+			children = (
+				70A3FFE22BF3DA7C00BFB3E4 /* Teleop_MITUITests.swift */,
+				70A3FFE42BF3DA7C00BFB3E4 /* Teleop_MITUITestsLaunchTests.swift */,
+			);
+			path = Teleop_MITUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		70A3FFC22BF3DA7900BFB3E4 /* Teleop_MIT_fused */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70A3FFE82BF3DA7C00BFB3E4 /* Build configuration list for PBXNativeTarget "Teleop_MIT_fused" */;
+			buildPhases = (
+				70A3FFBF2BF3DA7900BFB3E4 /* Sources */,
+				70A3FFC02BF3DA7900BFB3E4 /* Frameworks */,
+				70A3FFC12BF3DA7900BFB3E4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Teleop_MIT_fused;
+			productName = Teleop_MIT;
+			productReference = 70A3FFC32BF3DA7900BFB3E4 /* Teleop_MIT_fused.app */;
+			productType = "com.apple.product-type.application";
+		};
+		70A3FFD32BF3DA7C00BFB3E4 /* Teleop_MIT_fusedTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70A3FFEB2BF3DA7C00BFB3E4 /* Build configuration list for PBXNativeTarget "Teleop_MIT_fusedTests" */;
+			buildPhases = (
+				70A3FFD02BF3DA7C00BFB3E4 /* Sources */,
+				70A3FFD12BF3DA7C00BFB3E4 /* Frameworks */,
+				70A3FFD22BF3DA7C00BFB3E4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				70A3FFD62BF3DA7C00BFB3E4 /* PBXTargetDependency */,
+			);
+			name = Teleop_MIT_fusedTests;
+			productName = Teleop_MITTests;
+			productReference = 70A3FFD42BF3DA7C00BFB3E4 /* Teleop_MIT_fusedTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		70A3FFDD2BF3DA7C00BFB3E4 /* Teleop_MIT_fusedUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70A3FFEE2BF3DA7C00BFB3E4 /* Build configuration list for PBXNativeTarget "Teleop_MIT_fusedUITests" */;
+			buildPhases = (
+				70A3FFDA2BF3DA7C00BFB3E4 /* Sources */,
+				70A3FFDB2BF3DA7C00BFB3E4 /* Frameworks */,
+				70A3FFDC2BF3DA7C00BFB3E4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				70A3FFE02BF3DA7C00BFB3E4 /* PBXTargetDependency */,
+			);
+			name = Teleop_MIT_fusedUITests;
+			productName = Teleop_MITUITests;
+			productReference = 70A3FFDE2BF3DA7C00BFB3E4 /* Teleop_MIT_fusedUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		70A3FFBB2BF3DA7900BFB3E4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1530;
+				LastUpgradeCheck = 1530;
+				TargetAttributes = {
+					70A3FFC22BF3DA7900BFB3E4 = {
+						CreatedOnToolsVersion = 15.3;
+					};
+					70A3FFD32BF3DA7C00BFB3E4 = {
+						CreatedOnToolsVersion = 15.3;
+						TestTargetID = 70A3FFC22BF3DA7900BFB3E4;
+					};
+					70A3FFDD2BF3DA7C00BFB3E4 = {
+						CreatedOnToolsVersion = 15.3;
+						TestTargetID = 70A3FFC22BF3DA7900BFB3E4;
+					};
+				};
+			};
+			buildConfigurationList = 70A3FFBE2BF3DA7900BFB3E4 /* Build configuration list for PBXProject "Teleop_MIT_fused" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 70A3FFBA2BF3DA7900BFB3E4;
+			productRefGroup = 70A3FFC42BF3DA7900BFB3E4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				70A3FFC22BF3DA7900BFB3E4 /* Teleop_MIT_fused */,
+				70A3FFD32BF3DA7C00BFB3E4 /* Teleop_MIT_fusedTests */,
+				70A3FFDD2BF3DA7C00BFB3E4 /* Teleop_MIT_fusedUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		70A3FFC12BF3DA7900BFB3E4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70A3FFCF2BF3DA7C00BFB3E4 /* Preview Assets.xcassets in Resources */,
+				70A3FFCB2BF3DA7C00BFB3E4 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A3FFD22BF3DA7C00BFB3E4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A3FFDC2BF3DA7C00BFB3E4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		70A3FFBF2BF3DA7900BFB3E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2873CAD92F8665AF00AB0874 /* ARTrackingService.swift in Sources */,
+				286D7E202F62C0B00000BD05 /* ControlButtons.swift in Sources */,
+				286D7E212F62C0B00000BD05 /* ContentView.swift in Sources */,
+				286D7E222F62C0B00000BD05 /* ARViewContainer.swift in Sources */,
+				286D7E272F62C0B90000BD05 /* NetworkManager.swift in Sources */,
+				286D7E282F62C0B90000BD05 /* TeleopViewModel.swift in Sources */,
+				286D7E2C2F62C0BE0000BD05 /* TeleopCommand.swift in Sources */,
+				286D7E232F62C0B00000BD05 /* StartTeleopButton.swift in Sources */,
+				70A3FFC72BF3DA7900BFB3E4 /* Teleop_MITApp.swift in Sources */,
+				84CA35822FDF02280023CE69 /* JointControlPanel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A3FFD02BF3DA7C00BFB3E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70A3FFD92BF3DA7C00BFB3E4 /* Teleop_MITTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A3FFDA2BF3DA7C00BFB3E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70A3FFE52BF3DA7C00BFB3E4 /* Teleop_MITUITestsLaunchTests.swift in Sources */,
+				70A3FFE32BF3DA7C00BFB3E4 /* Teleop_MITUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		70A3FFD62BF3DA7C00BFB3E4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 70A3FFC22BF3DA7900BFB3E4 /* Teleop_MIT_fused */;
+			targetProxy = 70A3FFD52BF3DA7C00BFB3E4 /* PBXContainerItemProxy */;
+		};
+		70A3FFE02BF3DA7C00BFB3E4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 70A3FFC22BF3DA7900BFB3E4 /* Teleop_MIT_fused */;
+			targetProxy = 70A3FFDF2BF3DA7C00BFB3E4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		70A3FFE62BF3DA7C00BFB3E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		70A3FFE72BF3DA7C00BFB3E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		70A3FFE92BF3DA7C00BFB3E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Teleop_MIT/Teleop_MIT.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_ASSET_PATHS = "\"Teleop_MIT/Preview Content\"";
+				DEVELOPMENT_TEAM = KZ6449C9B4;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Teleop-MIT-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = RemoteArm_fused;
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app requires access to the camera for AR features.";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = "";
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = de.sebastiankunz.teleop;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		70A3FFEA2BF3DA7C00BFB3E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Teleop_MIT/Teleop_MIT.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_ASSET_PATHS = "\"Teleop_MIT/Preview Content\"";
+				DEVELOPMENT_TEAM = KZ6449C9B4;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Teleop-MIT-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = RemoteArm_fused;
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app requires access to the camera for AR features.";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = "";
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = de.sebastiankunz.teleop;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		70A3FFEC2BF3DA7C00BFB3E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "MIT-LEAP.Teleop-MITTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Teleop_MIT_fused.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Teleop_MIT_fused";
+			};
+			name = Debug;
+		};
+		70A3FFED2BF3DA7C00BFB3E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "MIT-LEAP.Teleop-MITTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Teleop_MIT_fused.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Teleop_MIT_fused";
+			};
+			name = Release;
+		};
+		70A3FFEF2BF3DA7C00BFB3E4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "MIT-LEAP.Teleop-MITUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Teleop_MIT;
+			};
+			name = Debug;
+		};
+		70A3FFF02BF3DA7C00BFB3E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "MIT-LEAP.Teleop-MITUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Teleop_MIT;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		70A3FFBE2BF3DA7900BFB3E4 /* Build configuration list for PBXProject "Teleop_MIT_fused" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A3FFE62BF3DA7C00BFB3E4 /* Debug */,
+				70A3FFE72BF3DA7C00BFB3E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70A3FFE82BF3DA7C00BFB3E4 /* Build configuration list for PBXNativeTarget "Teleop_MIT_fused" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A3FFE92BF3DA7C00BFB3E4 /* Debug */,
+				70A3FFEA2BF3DA7C00BFB3E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70A3FFEB2BF3DA7C00BFB3E4 /* Build configuration list for PBXNativeTarget "Teleop_MIT_fusedTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A3FFEC2BF3DA7C00BFB3E4 /* Debug */,
+				70A3FFED2BF3DA7C00BFB3E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70A3FFEE2BF3DA7C00BFB3E4 /* Build configuration list for PBXNativeTarget "Teleop_MIT_fusedUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A3FFEF2BF3DA7C00BFB3E4 /* Debug */,
+				70A3FFF02BF3DA7C00BFB3E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 70A3FFBB2BF3DA7900BFB3E4 /* Project object */;
+}
