@@ -55,13 +55,13 @@ class NetworkManager: NSObject, ObservableObject, StreamDelegate {
     }
     
     func sendData(_ data: String) {
+        print("Sent: \(data)")
         guard let socket = socket, socket.hasSpaceAvailable else {
             print("Socket not available for sending data")
             return
         }
 
-        // Append newline delimiter so the receiver can frame individual messages
-        guard let dataToSend = (data + "\n").data(using: .utf8) else {
+        guard let dataToSend = data.data(using: .utf8) else {
             print("Failed to encode data as UTF-8")
             return
         }
@@ -73,7 +73,7 @@ class NetworkManager: NSObject, ObservableObject, StreamDelegate {
             }
         }
     }
-    
+
     func sendCommand(_ command: TeleopCommand) {
         sendData(command.rawValue)
     }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var viewModel = TeleopViewModel()
+    @EnvironmentObject var viewModel: TeleopViewModel
     @State private var showSettings = false
     
     var body: some View {
@@ -64,14 +64,9 @@ struct ContentView: View {
                     .padding(.horizontal)
                 }
                 
-                ControlButtons()
-                    .padding(.top, 24)
                 Spacer()
-                StartTeleopButton()
-                    .padding(.bottom, 64)
             }
         }
-        .environmentObject(viewModel)
         .onAppear {
             viewModel.connect()
         }
@@ -80,4 +75,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .environmentObject(TeleopViewModel())
 }

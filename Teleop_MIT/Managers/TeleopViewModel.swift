@@ -16,6 +16,14 @@ class TeleopViewModel: ObservableObject {
     @Published var startTrack = false
     @Published var isGripperOpen = true
 
+    /// Seven joint angles shown in the on-screen JointControlPanel.
+    /// These are the values streamed with every <Start>/<Track> message.
+    @Published var joints: [JointControlPanel.Joint] = JointControlPanel.Joint.franka
+
+    /// True for 5 s after the Reset button is pressed; while true the slider
+    /// is locked and a "Resetting" overlay is shown.
+    @Published var isResetting = false
+
     // MARK: Network Passthroughs
     @Published var isConnected = false
     @Published var serverIP: String = "" {
@@ -31,14 +39,19 @@ class TeleopViewModel: ObservableObject {
         networkManager = nm
         trackingService = ts
 
-        // Route pose updates from the tracking service to the network layer
-        ts.onPoseUpdate = { [weak nm] poseData in
-            nm?.sendData(poseData)
-        }
-
         // Keep isConnected in sync with NetworkManager
         nm.$isConnected
             .sink { [weak self] value in self?.isConnected = value }
+            .store(in: &cancellables)
+
+        // Emit <Track> with the seven joint angles whenever any joint value changes,
+        // but only while the user is actively teleoperating (holding Start Teleop).
+        $joints
+            .dropFirst()
+            .sink { [weak self] newJoints in
+                guard let self = self, self.startTrack else { return }
+                self.networkManager.sendData(self.payload(for: .track, joints: newJoints))
+            }
             .store(in: &cancellables)
 
         // Prime the passthrough properties from NetworkManager's persisted values.
@@ -55,13 +68,21 @@ class TeleopViewModel: ObservableObject {
 
     func startTracking() {
         startTrack = true
-        trackingService.startTracking()
+        // Engage marker: one <Start> with the current joint values.
+        // Subsequent <Track> updates are driven by the $joints sink in init.
+        networkManager.sendData(payload(for: .start, joints: joints))
     }
 
     func stopTracking() {
         startTrack = false
-        trackingService.stopTracking()
-        networkManager.sendCommand(.end)
+        networkManager.sendData(payload(for: .end, joints: joints))
+    }
+
+    private func payload(for command: TeleopCommand, joints: [JointControlPanel.Joint]) -> String {
+        let angles = joints
+            .map { String(format: "%.1f", $0.angle) }
+            .joined(separator: " ")
+        return "\(command.rawValue) \(angles)"
     }
 
     func toggleGripper() {
@@ -72,5 +93,22 @@ class TeleopViewModel: ObservableObject {
 
     func sendCommand(_ command: TeleopCommand) {
         networkManager.sendCommand(command)
+    }
+
+    /// Reset all joint angles to the configured home pose and notify the robot.
+    /// Builds the new array up front so the `$joints` sink only fires once,
+    /// then locks the slider for 5 s while the robot performs the reset.
+    func reset() {
+        var newJoints = joints
+        for i in 0..<newJoints.count where i < JointControlPanel.Joint.resetAngles.count {
+            newJoints[i].angle = newJoints[i].clamp(JointControlPanel.Joint.resetAngles[i])
+        }
+        joints = newJoints
+        networkManager.sendCommand(.reset)
+
+        isResetting = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            self?.isResetting = false
+        }
     }
 }

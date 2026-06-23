@@ -29,12 +29,19 @@ struct JointControlPanel: View {
             Joint(id: 6, angle:  10, minAngle:   -1, maxAngle: 215),
             Joint(id: 7, angle:   0, minAngle: -166, maxAngle: 166),
         ]
+
+        /// Target joint angles applied by the Reset button.
+        /// J1..J6 mirror a UR home-style pose (shoulder_pan, shoulder_lift, elbow,
+        /// wrist_1, wrist_2, wrist_3); J7 is parked at 0°.
+        static let resetAngles: [Double] = [-93.4, -84.8, 119.7, -124.9, -88.2, 2.3, 0.0]
     }
 
     // MARK: - State
 
-    @State private var joints: [Joint] = Joint.franka
+    @EnvironmentObject var viewModel: TeleopViewModel
     @State private var selectedID: Int = 1
+
+    private var joints: [Joint] { viewModel.joints }
 
     // MARK: - Inlined styling (matches the current app look)
 
@@ -53,58 +60,56 @@ struct JointControlPanel: View {
     // MARK: - Body
 
     var body: some View {
-        GeometryReader { geo in
-            VStack(spacing: 12) {
-                HStack(spacing: 0) {
-                    jointList
-                        .frame(width: geo.size.width * 0.25)
-                    Spacer(minLength: 0)
-                }
-                jogSlider
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                jointList
+                    .frame(maxWidth: .infinity)
+                ControlButtons()
+                    .frame(maxWidth: .infinity)
             }
-            .padding(16)
+            jogSlider
         }
+        .padding(16)
     }
 
     // MARK: - Joint list
 
     private var jointList: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 8) {
-                ForEach(joints) { joint in
-                    row(for: joint)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            withAnimation(.easeInOut(duration: 0.15)) {
-                                selectedID = joint.id
-                            }
+        VStack(spacing: 8) {
+            ForEach(joints) { joint in
+                row(for: joint)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.15)) {
+                            selectedID = joint.id
                         }
-                }
+                    }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     @ViewBuilder
     private func row(for joint: Joint) -> some View {
         let isSelected = joint.id == selectedID
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 Text(joint.name)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 18, weight: .bold))
                 Spacer(minLength: 0)
                 Text("\(joint.angleText)°")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: 18, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
             Text(joint.rangeText)
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .foregroundColor(isSelected ? Color.white.opacity(0.85) : subtleText)
         }
         .foregroundColor(isSelected ? .white : title)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -117,14 +122,16 @@ struct JointControlPanel: View {
         )
     }
 
-    // MARK: - Jog slider (drag thumb that snaps back to center)
+    // MARK: - Jog slider (velocity-mode: thumb offset commands °/s)
 
     @State private var dragOffset: CGFloat = 0
-    @State private var startAngle: Double? = nil
+    @State private var jogTimer: Timer? = nil
+    @State private var lastTick: Date? = nil
 
-    private let degreesPerPoint: Double = 0.6
     private let thumbSize: CGFloat = 64
     private let maxTravel: CGFloat = 110
+    /// Max angular velocity at full thumb travel, in degrees per second.
+    private let maxJogSpeed: Double = 60.0
 
     private var jogSlider: some View {
         VStack(spacing: 10) {
@@ -155,6 +162,18 @@ struct JointControlPanel: View {
                         .shadow(color: accent.opacity(0.4), radius: 6, y: 2)
                         .offset(x: dragOffset)
                         .gesture(dragGesture)
+                        .allowsHitTesting(!viewModel.isResetting)
+
+                    if viewModel.isResetting {
+                        Capsule()
+                            .fill(Color.black.opacity(0.75))
+                            .frame(height: 52)
+                            .overlay(
+                                Text("Resetting…")
+                                    .font(.system(size: 22, weight: .bold))
+                                    .foregroundColor(.white)
+                            )
+                    }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
             }
@@ -163,20 +182,48 @@ struct JointControlPanel: View {
     }
 
     private var dragGesture: some Gesture {
-        DragGesture()
+        // minimumDistance: 0 — gesture activates the moment the finger lands on the thumb,
+        // so touching the slider is what engages teleop (no separate Start button needed).
+        DragGesture(minimumDistance: 0)
             .onChanged { value in
-                if startAngle == nil { startAngle = selected.angle }
-                guard let start = startAngle else { return }
                 dragOffset = max(-maxTravel, min(maxTravel, value.translation.width))
-                let newAngle = start + Double(value.translation.width) * degreesPerPoint
-                joints[selectedIndex].angle = selected.clamp(newAngle)
+                if jogTimer == nil {
+                    viewModel.startTracking()
+                    startJogTimer()
+                }
             }
             .onEnded { _ in
-                startAngle = nil
+                stopJogTimer()
+                viewModel.stopTracking()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                     dragOffset = 0
                 }
             }
+    }
+
+    private func startJogTimer() {
+        lastTick = Date()
+        jogTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60.0, repeats: true) { _ in
+            tickJog()
+        }
+    }
+
+    private func stopJogTimer() {
+        jogTimer?.invalidate()
+        jogTimer = nil
+        lastTick = nil
+    }
+
+    private func tickJog() {
+        let now = Date()
+        let dt = lastTick.map { now.timeIntervalSince($0) } ?? (1.0 / 60.0)
+        lastTick = now
+        let velocity = (Double(dragOffset) / Double(maxTravel)) * maxJogSpeed
+        let current = selected.angle
+        let newAngle = selected.clamp(current + velocity * dt)
+        if newAngle != current {
+            viewModel.joints[selectedIndex].angle = newAngle
+        }
     }
 
     private struct DottedTrack: Shape {
@@ -193,6 +240,7 @@ struct JointControlPanel: View {
 
 #Preview {
     JointControlPanel()
+        .environmentObject(TeleopViewModel())
 }
 
 

@@ -10,7 +10,6 @@
 		286D7E202F62C0B00000BD05 /* ControlButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1D2F62C0B00000BD05 /* ControlButtons.swift */; };
 		286D7E212F62C0B00000BD05 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1C2F62C0B00000BD05 /* ContentView.swift */; };
 		286D7E222F62C0B00000BD05 /* ARViewContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1B2F62C0B00000BD05 /* ARViewContainer.swift */; };
-		286D7E232F62C0B00000BD05 /* StartTeleopButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E1E2F62C0B00000BD05 /* StartTeleopButton.swift */; };
 		286D7E272F62C0B90000BD05 /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E252F62C0B90000BD05 /* NetworkManager.swift */; };
 		286D7E282F62C0B90000BD05 /* TeleopViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E242F62C0B90000BD05 /* TeleopViewModel.swift */; };
 		286D7E2C2F62C0BE0000BD05 /* TeleopCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286D7E2A2F62C0BE0000BD05 /* TeleopCommand.swift */; };
@@ -45,7 +44,6 @@
 		286D7E1B2F62C0B00000BD05 /* ARViewContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARViewContainer.swift; sourceTree = "<group>"; };
 		286D7E1C2F62C0B00000BD05 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		286D7E1D2F62C0B00000BD05 /* ControlButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlButtons.swift; sourceTree = "<group>"; };
-		286D7E1E2F62C0B00000BD05 /* StartTeleopButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartTeleopButton.swift; sourceTree = "<group>"; };
 		286D7E242F62C0B90000BD05 /* TeleopViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeleopViewModel.swift; sourceTree = "<group>"; };
 		286D7E252F62C0B90000BD05 /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
 		286D7E2A2F62C0BE0000BD05 /* TeleopCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeleopCommand.swift; sourceTree = "<group>"; };
@@ -95,7 +93,6 @@
 				286D7E1B2F62C0B00000BD05 /* ARViewContainer.swift */,
 				286D7E1C2F62C0B00000BD05 /* ContentView.swift */,
 				286D7E1D2F62C0B00000BD05 /* ControlButtons.swift */,
-				286D7E1E2F62C0B00000BD05 /* StartTeleopButton.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -322,7 +319,6 @@
 				286D7E272F62C0B90000BD05 /* NetworkManager.swift in Sources */,
 				286D7E282F62C0B90000BD05 /* TeleopViewModel.swift in Sources */,
 				286D7E2C2F62C0BE0000BD05 /* TeleopCommand.swift in Sources */,
-				286D7E232F62C0B00000BD05 /* StartTeleopButton.swift in Sources */,
 				70A3FFC72BF3DA7900BFB3E4 /* Teleop_MITApp.swift in Sources */,
 				84CA35822FDF02280023CE69 /* JointControlPanel.swift in Sources */,
 			);

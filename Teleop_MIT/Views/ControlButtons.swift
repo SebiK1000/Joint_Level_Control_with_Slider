@@ -9,25 +9,27 @@ struct ControlButtons: View {
                 viewModel.toggleGripper()
             }) {
                 Text(viewModel.isGripperOpen ? "Close Gripper" : "Open Gripper")
-                    .frame(width: 150)
-                    .padding()
-                    .background(Color.orange)
+                    .font(.system(size: 18, weight: .bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(viewModel.isGripperOpen ? Color.orange : Color.green)
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }
-            .padding()
-            
+            .padding(.vertical, 8)
+
             Button(action: {
-                viewModel.sendCommand(.reset)
+                viewModel.reset()
             }) {
                 Text("Reset")
-                    .frame(width: 150)
-                    .padding()
+                    .font(.system(size: 18, weight: .bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
                     .background(Color.red)
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }
-            .padding()
+            .padding(.vertical, 8)
             
             
         }
