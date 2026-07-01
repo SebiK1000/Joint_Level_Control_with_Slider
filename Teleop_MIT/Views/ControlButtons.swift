@@ -4,7 +4,7 @@ struct ControlButtons: View {
     @EnvironmentObject var viewModel: TeleopViewModel
     
     var body: some View {
-        VStack {
+        HStack(spacing: 12) {
             Button(action: {
                 viewModel.toggleGripper()
             }) {
@@ -16,7 +16,6 @@ struct ControlButtons: View {
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }
-            .padding(.vertical, 8)
 
             Button(action: {
                 viewModel.reset()
@@ -29,9 +28,6 @@ struct ControlButtons: View {
                     .foregroundColor(.white)
                     .cornerRadius(8)
             }
-            .padding(.vertical, 8)
-            
-            
         }
     }
 }

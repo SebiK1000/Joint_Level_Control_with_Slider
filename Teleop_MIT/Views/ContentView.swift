@@ -6,9 +6,9 @@ struct ContentView: View {
     
     var body: some View {
         ZStack {
-            ARViewContainer(session: viewModel.session)
+            Color.white
                 .edgesIgnoringSafeArea(.all)
-                
+
             VStack {
                 HStack {
                     Circle()

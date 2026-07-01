@@ -5,8 +5,9 @@ struct TeleoperationApp: App {
     @StateObject private var viewModel = TeleopViewModel()
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup {   
             ZStack{
+             
                 ContentView()
                 JointControlPanel()
             }

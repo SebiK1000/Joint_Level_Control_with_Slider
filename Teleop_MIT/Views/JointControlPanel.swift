@@ -1,4 +1,29 @@
 import SwiftUI
+import CoreMotion
+
+/// Reads device tilt around the screen-normal axis using CoreMotion's fused gravity vector.
+/// Drift-free (gravity-referenced) and unaffected by ARKit's session state.
+final class TiltMonitor: ObservableObject {
+    private let manager = CMMotionManager()
+    /// Tilt angle in radians around the screen-normal axis.
+    /// Positive when the right edge of the phone (portrait) tips down.
+    private(set) var roll: Double = 0
+
+    func start() {
+        guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
+        manager.deviceMotionUpdateInterval = 1.0 / 60.0
+        manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
+            guard let self = self, let motion = motion else { return }
+            // Gravity in device coordinates; portrait upright gives (0, -1, 0).
+            // Project onto the X/Y plane to get rotation about the screen-normal Z axis.
+            self.roll = atan2(motion.gravity.x, -motion.gravity.y)
+        }
+    }
+
+    func stop() {
+        manager.stopDeviceMotionUpdates()
+    }
+}
 
 /// Self-contained joint control panel.
 /// Drop this single file into any SwiftUI app — no external dependencies on Theme/Joint/ViewModel.
@@ -14,11 +39,21 @@ struct JointControlPanel: View {
         let minAngle: Double
         let maxAngle: Double
 
-        var name: String { "J\(id)" }
+        var name: String { Self.labels[id] ?? "J\(id)" }
         var angleText: String { String(format: "%.1f", angle) }
         var rangeText: String { "\(Self.fmt(minAngle))° to \(Self.fmt(maxAngle))°" }
         func clamp(_ v: Double) -> Double { min(max(v, minAngle), maxAngle) }
         private static func fmt(_ v: Double) -> String { String(format: "%.0f", v) }
+
+        private static let labels: [Int: String] = [
+            1: "BASE",
+            2: "SHOULDER",
+            3: "ELBOW",
+            4: "WRIST 1",
+            5: "WRIST 2",
+            6: "WRIST 3",
+            7: "J7",
+        ]
 
         static let franka: [Joint] = [
             Joint(id: 1, angle: -35, minAngle: -166, maxAngle: 166),
@@ -39,6 +74,7 @@ struct JointControlPanel: View {
     // MARK: - State
 
     @EnvironmentObject var viewModel: TeleopViewModel
+    @StateObject private var tilt = TiltMonitor()
     @State private var selectedID: Int = 1
 
     private var joints: [Joint] { viewModel.joints }
@@ -57,147 +93,205 @@ struct JointControlPanel: View {
     private var selectedIndex: Int { joints.firstIndex { $0.id == selectedID } ?? 0 }
     private var selected: Joint { joints[selectedIndex] }
 
+    /// Joints rendered on the robot picture. J7 is intentionally hidden but still
+    /// part of `viewModel.joints` so the network payload remains 7 angles wide.
+    private var visibleJoints: [Joint] { joints.filter { $0.id <= 6 } }
+
+    /// Relative (0–1) anchor positions for each joint card over the robot picture.
+    /// Origin is top-left of the image. Tuned to sit on top of the text labels
+    /// printed in the asset so the cards hide the original text.
+    private static let anchors: [Int: CGPoint] = [
+        1: CGPoint(x: 0.74, y: 0.69),   // BASE
+        2: CGPoint(x: 0.17, y: 0.86),   // SHOULDER
+        3: CGPoint(x: 0.12, y: 0.40),   // ELBOW
+        4: CGPoint(x: 0.88, y: 0.23),   // WRIST 1
+        5: CGPoint(x: 0.57, y: 0.40),   // WRIST 2
+        6: CGPoint(x: 0.85, y: 0.05),   // WRIST 3
+    ]
+
+    /// Native aspect ratio (width / height) of the RobotArm asset (850 × 940).
+    private let robotAspect: CGFloat = 850.0 / 940.0
+
     // MARK: - Body
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 12) {
-                jointList
-                    .frame(maxWidth: .infinity)
-                ControlButtons()
-                    .frame(maxWidth: .infinity)
-            }
-            jogSlider
+            ControlButtons()
+                .padding(.top, 56)
+            Spacer().frame(height: 24)
+            robotWithJoints
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            tiltJog
         }
-        .padding(16)
+        .padding(.horizontal, 8)
+        .padding(.bottom, 16)
     }
 
-    // MARK: - Joint list
+    // MARK: - Robot picture + joint overlay
 
-    private var jointList: some View {
-        VStack(spacing: 8) {
-            ForEach(joints) { joint in
-                row(for: joint)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.15)) {
-                            selectedID = joint.id
+    private var robotWithJoints: some View {
+        GeometryReader { geo in
+            ZStack {
+                Image("RobotArm")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: geo.size.width, height: geo.size.height)
+
+                ForEach(visibleJoints) { joint in
+                    jointCard(for: joint)
+                        .position(
+                            x: (Self.anchors[joint.id]?.x ?? 0.5) * geo.size.width,
+                            y: (Self.anchors[joint.id]?.y ?? 0.5) * geo.size.height
+                        )
+                        .onTapGesture {
+                            withAnimation(.easeInOut(duration: 0.15)) {
+                                selectedID = joint.id
+                            }
                         }
-                    }
+                }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .aspectRatio(robotAspect, contentMode: .fit)
     }
 
     @ViewBuilder
-    private func row(for joint: Joint) -> some View {
+    private func jointCard(for joint: Joint) -> some View {
         let isSelected = joint.id == selectedID
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 6) {
-                Text(joint.name)
-                    .font(.system(size: 18, weight: .bold))
-                Spacer(minLength: 0)
-                Text("\(joint.angleText)°")
-                    .font(.system(size: 18, weight: .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-            Text(joint.rangeText)
-                .font(.system(size: 12, weight: .medium))
+        VStack(spacing: 2) {
+            Text(joint.name)
+                .font(.system(size: 11, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundColor(isSelected ? Color.white.opacity(0.85) : subtleText)
+                .minimumScaleFactor(0.7)
+            Text("\(joint.angleText)°")
+                .font(.system(size: 15, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .foregroundColor(isSelected ? .white : title)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .frame(width: 86)
         .background(
-            RoundedRectangle(cornerRadius: cornerRadius)
+            RoundedRectangle(cornerRadius: 10)
                 .fill(isSelected ? accent : Color.white)
+                .shadow(color: Color.black.opacity(0.18), radius: 3, y: 1)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
+            RoundedRectangle(cornerRadius: 10)
                 .stroke(isSelected ? Color.clear : cardBorder, lineWidth: 1.5)
         )
     }
 
-    // MARK: - Jog slider (velocity-mode: thumb offset commands °/s)
+    // MARK: - Tilt jog (velocity-mode: device roll commands °/s)
 
-    @State private var dragOffset: CGFloat = 0
     @State private var jogTimer: Timer? = nil
     @State private var lastTick: Date? = nil
+    @State private var zeroRoll: Double = 0
+    @State private var currentRoll: Double = 0
 
-    private let thumbSize: CGFloat = 64
-    private let maxTravel: CGFloat = 110
-    /// Max angular velocity at full thumb travel, in degrees per second.
-    private let maxJogSpeed: Double = 60.0
+    /// Max angular velocity at full tilt, in degrees per second.
+    private let maxJogSpeed: Double = 90.0
+    /// Phone roll (radians) past the deadzone that maps to full jog speed (at 90° tilt).
+    private let maxTilt: Double = 90.0 * .pi / 180.0
+    /// Roll deadzone (radians) around the captured zero where no motion is commanded.
+    private let deadzone: Double = 6.0 * .pi / 180.0
 
-    private var jogSlider: some View {
+    private var isJogging: Bool { jogTimer != nil }
+
+    private var tiltJog: some View {
         VStack(spacing: 10) {
-            Text("ADJUST ANGLE OF SELECTED JOINT")
+            Text("TILT PHONE SIDEWAYS TO ADJUST")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundColor(accent)
 
-            GeometryReader { geo in
-                ZStack {
-                    Capsule()
-                        .fill(trackFill)
-                        .overlay(
-                            DottedTrack()
-                                .stroke(subtleText.opacity(0.5),
-                                        style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [2, 16]))
-                                .padding(.horizontal, 28)
-                        )
-                        .frame(height: 52)
+            tiltIndicator
 
-                    Circle()
-                        .fill(accent)
-                        .frame(width: thumbSize, height: thumbSize)
-                        .overlay(
-                            Image(systemName: "arrow.left.and.right")
-                                .font(.system(size: 22, weight: .bold))
-                                .foregroundColor(.white)
-                        )
-                        .shadow(color: accent.opacity(0.4), radius: 6, y: 2)
-                        .offset(x: dragOffset)
-                        .gesture(dragGesture)
-                        .allowsHitTesting(!viewModel.isResetting)
-
-                    if viewModel.isResetting {
-                        Capsule()
-                            .fill(Color.black.opacity(0.75))
-                            .frame(height: 52)
-                            .overlay(
-                                Text("Resetting…")
-                                    .font(.system(size: 22, weight: .bold))
-                                    .foregroundColor(.white)
-                            )
-                    }
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-            }
-            .frame(height: 64)
+            holdButton
         }
     }
 
-    private var dragGesture: some Gesture {
-        // minimumDistance: 0 — gesture activates the moment the finger lands on the thumb,
-        // so touching the slider is what engages teleop (no separate Start button needed).
+    private var tiltIndicator: some View {
+        GeometryReader { geo in
+            let usable = geo.size.width - 20
+            let deadzoneWidth = CGFloat(deadzone / maxTilt) * usable
+            let delta = currentRoll - zeroRoll
+            let normalized = max(-1.0, min(1.0, delta / maxTilt))
+            let dotOffset = CGFloat(normalized) * (usable / 2)
+
+            ZStack {
+                Capsule()
+                    .fill(trackFill)
+                    .frame(height: 18)
+                Rectangle()
+                    .fill(subtleText.opacity(0.25))
+                    .frame(width: deadzoneWidth, height: 18)
+                Rectangle()
+                    .fill(subtleText.opacity(0.5))
+                    .frame(width: 2, height: 18)
+                Circle()
+                    .fill(isJogging ? accent : subtleText)
+                    .frame(width: 20, height: 20)
+                    .offset(x: dotOffset)
+                    .animation(.linear(duration: 0.05), value: dotOffset)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .frame(height: 22)
+    }
+
+    private var holdButton: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .fill(isJogging ? accent : Color.white)
+                .frame(height: 64)
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .stroke(isJogging ? Color.clear : cardBorder, lineWidth: 1.5)
+                )
+                .shadow(color: accent.opacity(isJogging ? 0.4 : 0), radius: 6, y: 2)
+
+            HStack(spacing: 10) {
+                Image(systemName: "hand.tap.fill")
+                    .font(.system(size: 20, weight: .bold))
+                Text(isJogging ? "JOGGING" : "HOLD TO JOG")
+                    .font(.system(size: 18, weight: .bold))
+            }
+            .foregroundColor(isJogging ? .white : title)
+
+            if viewModel.isResetting {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(Color.black.opacity(0.75))
+                    .frame(height: 64)
+                    .overlay(
+                        Text("Resetting…")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(.white)
+                    )
+            }
+        }
+        .contentShape(Rectangle())
+        .gesture(holdGesture)
+        .allowsHitTesting(!viewModel.isResetting)
+    }
+
+    private var holdGesture: some Gesture {
+        // minimumDistance: 0 — pressing the button engages teleop immediately
+        // (matches the prior slider's touch-to-engage behavior).
         DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                dragOffset = max(-maxTravel, min(maxTravel, value.translation.width))
-                if jogTimer == nil {
-                    viewModel.startTracking()
-                    startJogTimer()
-                }
+            .onChanged { _ in
+                guard jogTimer == nil else { return }
+                tilt.start()
+                let roll = tilt.roll
+                zeroRoll = roll
+                currentRoll = roll
+                viewModel.startTracking()
+                startJogTimer()
             }
             .onEnded { _ in
                 stopJogTimer()
+                tilt.stop()
                 viewModel.stopTracking()
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                    dragOffset = 0
-                }
+                currentRoll = zeroRoll
             }
     }
 
@@ -218,7 +312,24 @@ struct JointControlPanel: View {
         let now = Date()
         let dt = lastTick.map { now.timeIntervalSince($0) } ?? (1.0 / 60.0)
         lastTick = now
-        let velocity = (Double(dragOffset) / Double(maxTravel)) * maxJogSpeed
+
+        let roll = tilt.roll
+        currentRoll = roll
+
+        let delta = roll - zeroRoll
+        let signed: Double
+        if abs(delta) <= deadzone {
+            signed = 0
+        } else {
+            signed = delta - (delta > 0 ? deadzone : -deadzone)
+        }
+        let range = maxTilt - deadzone
+        let linear = max(-1.0, min(1.0, signed / range))
+        // Quadratic curve preserving sign: small tilts stay slow for fine control,
+        // velocity ramps up as tilt approaches 90°.
+        let curved = linear * abs(linear)
+        let velocity = curved * maxJogSpeed
+
         let current = selected.angle
         let newAngle = selected.clamp(current + velocity * dt)
         if newAngle != current {
@@ -226,15 +337,6 @@ struct JointControlPanel: View {
         }
     }
 
-    private struct DottedTrack: Shape {
-        func path(in rect: CGRect) -> Path {
-            var path = Path()
-            let y = rect.midY
-            path.move(to: CGPoint(x: rect.minX, y: y))
-            path.addLine(to: CGPoint(x: rect.maxX, y: y))
-            return path
-        }
-    }
 }
 
 
