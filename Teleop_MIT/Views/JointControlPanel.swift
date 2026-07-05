@@ -1,13 +1,13 @@
 import SwiftUI
 import CoreMotion
 
-/// Reads device tilt around the screen-normal axis using CoreMotion's fused gravity vector.
+/// Reads device tilt around the device's lateral (X) axis using CoreMotion's fused gravity vector.
 /// Drift-free (gravity-referenced) and unaffected by ARKit's session state.
 final class TiltMonitor: ObservableObject {
     private let manager = CMMotionManager()
-    /// Tilt angle in radians around the screen-normal axis.
-    /// Positive when the right edge of the phone (portrait) tips down.
-    private(set) var roll: Double = 0
+    /// Pitch angle in radians around the device's lateral (X) axis.
+    /// Positive when the top edge of the phone (portrait) tips toward the user.
+    private(set) var pitch: Double = 0
     /// False until CoreMotion delivers its first live sample after `start()`.
     /// Callers should gate on this to avoid using stale/zero readings.
     private(set) var hasFreshSample: Bool = false
@@ -19,8 +19,10 @@ final class TiltMonitor: ObservableObject {
         manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
             guard let self = self, let motion = motion else { return }
             // Gravity in device coordinates; portrait upright gives (0, -1, 0).
-            // Project onto the X/Y plane to get rotation about the screen-normal Z axis.
-            self.roll = atan2(motion.gravity.x, -motion.gravity.y)
+            // Project onto the Y/Z plane to get rotation about the lateral X axis.
+            // Positive Z gravity component means the screen faces downward → top
+            // edge tipped toward the user.
+            self.pitch = atan2(motion.gravity.z, -motion.gravity.y)
             self.hasFreshSample = true
         }
     }
@@ -188,26 +190,30 @@ struct JointControlPanel: View {
         )
     }
 
-    // MARK: - Tilt jog (velocity-mode: device roll commands °/s)
+    // MARK: - Tilt jog (velocity-mode: device pitch commands °/s)
 
     @State private var jogTimer: Timer? = nil
     @State private var lastTick: Date? = nil
-    @State private var currentRoll: Double = 0
+    @State private var currentPitch: Double = 0
+    /// Pitch (radians) captured from CoreMotion on the first fresh sample after
+    /// engagement. `nil` while waiting for that sample; once set, all jog logic
+    /// works on `tilt.pitch - zeroPitch` so the dot always starts centered.
+    @State private var zeroPitch: Double? = nil
 
     /// Max angular velocity at full tilt, in degrees per second.
     /// Matches the robot's max_joint_delta / duration (10° / 0.7 s) so the on-screen
     /// angle can never advance faster than the real robot can follow.
     private let maxJogSpeed: Double = 10.0 / 0.7
-    /// Phone roll (radians) past the deadzone that maps to full jog speed (at 90° tilt).
-    private let maxTilt: Double = 90.0 * .pi / 180.0
-    /// Roll deadzone (radians) around the captured zero where no motion is commanded.
+    /// Phone pitch (radians) past the deadzone that maps to full jog speed (at 45° tilt).
+    private let maxTilt: Double = 45.0 * .pi / 180.0
+    /// Pitch deadzone (radians) around the captured zero where no motion is commanded.
     private let deadzone: Double = 10.0 * .pi / 180.0
 
     private var isJogging: Bool { jogTimer != nil }
 
     private var tiltJog: some View {
         VStack(spacing: 10) {
-            Text("TILT PHONE SIDEWAYS TO ADJUST")
+            Text("TILT PHONE FORWARD/BACKWARD TO ADJUST")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundColor(accent)
 
@@ -221,7 +227,7 @@ struct JointControlPanel: View {
         GeometryReader { geo in
             let usable = geo.size.width - 20
             let deadzoneWidth = CGFloat(deadzone / maxTilt) * usable
-            let delta = currentRoll
+            let delta = currentPitch
             let normalized = max(-1.0, min(1.0, delta / maxTilt))
             let dotOffset = CGFloat(normalized) * (usable / 2)
 
@@ -288,9 +294,11 @@ struct JointControlPanel: View {
             .onChanged { _ in
                 guard jogTimer == nil else { return }
                 tilt.start()
-                // Leave currentRoll at 0 (dot centered) until CoreMotion delivers
-                // its first live sample — see the guard in tickJog().
-                currentRoll = 0
+                // Leave currentPitch at 0 (dot centered) until CoreMotion delivers
+                // its first live sample — see the guard in tickJog(). zeroPitch
+                // is captured from that first sample so the dot starts centered.
+                currentPitch = 0
+                zeroPitch = nil
                 viewModel.startTracking()
                 startJogTimer()
             }
@@ -298,7 +306,8 @@ struct JointControlPanel: View {
                 stopJogTimer()
                 tilt.stop()
                 viewModel.stopTracking()
-                currentRoll = 0
+                currentPitch = 0
+                zeroPitch = nil
             }
     }
 
@@ -317,7 +326,7 @@ struct JointControlPanel: View {
 
     private func tickJog() {
         // Wait for CoreMotion's first live sample after start() before applying
-        // any velocity — otherwise a stale/zero `tilt.roll` causes the dot to
+        // any velocity — otherwise a stale/zero `tilt.pitch` causes the dot to
         // jump on engagement.
         guard tilt.hasFreshSample else {
             lastTick = Date()
@@ -327,10 +336,14 @@ struct JointControlPanel: View {
         let dt = lastTick.map { now.timeIntervalSince($0) } ?? (1.0 / 60.0)
         lastTick = now
 
-        let roll = tilt.roll
-        currentRoll = roll
+        // Capture the phone's pitch at engagement as the neutral reference,
+        // so any starting orientation maps to a centered dot / zero velocity.
+        let zero = zeroPitch ?? tilt.pitch
+        if zeroPitch == nil { zeroPitch = zero }
 
-        let delta = roll
+        let delta = tilt.pitch - zero
+        currentPitch = delta
+
         let signed: Double
         if abs(delta) <= deadzone {
             signed = 0
