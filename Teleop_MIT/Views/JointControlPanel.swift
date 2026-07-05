@@ -8,20 +8,26 @@ final class TiltMonitor: ObservableObject {
     /// Tilt angle in radians around the screen-normal axis.
     /// Positive when the right edge of the phone (portrait) tips down.
     private(set) var roll: Double = 0
+    /// False until CoreMotion delivers its first live sample after `start()`.
+    /// Callers should gate on this to avoid using stale/zero readings.
+    private(set) var hasFreshSample: Bool = false
 
     func start() {
         guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
+        hasFreshSample = false
         manager.deviceMotionUpdateInterval = 1.0 / 60.0
         manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
             guard let self = self, let motion = motion else { return }
             // Gravity in device coordinates; portrait upright gives (0, -1, 0).
             // Project onto the X/Y plane to get rotation about the screen-normal Z axis.
             self.roll = atan2(motion.gravity.x, -motion.gravity.y)
+            self.hasFreshSample = true
         }
     }
 
     func stop() {
         manager.stopDeviceMotionUpdates()
+        hasFreshSample = false
     }
 }
 
@@ -186,15 +192,16 @@ struct JointControlPanel: View {
 
     @State private var jogTimer: Timer? = nil
     @State private var lastTick: Date? = nil
-    @State private var zeroRoll: Double = 0
     @State private var currentRoll: Double = 0
 
     /// Max angular velocity at full tilt, in degrees per second.
-    private let maxJogSpeed: Double = 90.0
+    /// Matches the robot's max_joint_delta / duration (10° / 0.7 s) so the on-screen
+    /// angle can never advance faster than the real robot can follow.
+    private let maxJogSpeed: Double = 10.0 / 0.7
     /// Phone roll (radians) past the deadzone that maps to full jog speed (at 90° tilt).
     private let maxTilt: Double = 90.0 * .pi / 180.0
     /// Roll deadzone (radians) around the captured zero where no motion is commanded.
-    private let deadzone: Double = 6.0 * .pi / 180.0
+    private let deadzone: Double = 10.0 * .pi / 180.0
 
     private var isJogging: Bool { jogTimer != nil }
 
@@ -214,7 +221,7 @@ struct JointControlPanel: View {
         GeometryReader { geo in
             let usable = geo.size.width - 20
             let deadzoneWidth = CGFloat(deadzone / maxTilt) * usable
-            let delta = currentRoll - zeroRoll
+            let delta = currentRoll
             let normalized = max(-1.0, min(1.0, delta / maxTilt))
             let dotOffset = CGFloat(normalized) * (usable / 2)
 
@@ -281,9 +288,9 @@ struct JointControlPanel: View {
             .onChanged { _ in
                 guard jogTimer == nil else { return }
                 tilt.start()
-                let roll = tilt.roll
-                zeroRoll = roll
-                currentRoll = roll
+                // Leave currentRoll at 0 (dot centered) until CoreMotion delivers
+                // its first live sample — see the guard in tickJog().
+                currentRoll = 0
                 viewModel.startTracking()
                 startJogTimer()
             }
@@ -291,7 +298,7 @@ struct JointControlPanel: View {
                 stopJogTimer()
                 tilt.stop()
                 viewModel.stopTracking()
-                currentRoll = zeroRoll
+                currentRoll = 0
             }
     }
 
@@ -309,6 +316,13 @@ struct JointControlPanel: View {
     }
 
     private func tickJog() {
+        // Wait for CoreMotion's first live sample after start() before applying
+        // any velocity — otherwise a stale/zero `tilt.roll` causes the dot to
+        // jump on engagement.
+        guard tilt.hasFreshSample else {
+            lastTick = Date()
+            return
+        }
         let now = Date()
         let dt = lastTick.map { now.timeIntervalSince($0) } ?? (1.0 / 60.0)
         lastTick = now
@@ -316,7 +330,7 @@ struct JointControlPanel: View {
         let roll = tilt.roll
         currentRoll = roll
 
-        let delta = roll - zeroRoll
+        let delta = roll
         let signed: Double
         if abs(delta) <= deadzone {
             signed = 0
@@ -325,10 +339,7 @@ struct JointControlPanel: View {
         }
         let range = maxTilt - deadzone
         let linear = max(-1.0, min(1.0, signed / range))
-        // Quadratic curve preserving sign: small tilts stay slow for fine control,
-        // velocity ramps up as tilt approaches 90°.
-        let curved = linear * abs(linear)
-        let velocity = curved * maxJogSpeed
+        let velocity = linear * maxJogSpeed
 
         let current = selected.angle
         let newAngle = selected.clamp(current + velocity * dt)
