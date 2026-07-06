@@ -127,9 +127,13 @@ struct JointControlPanel: View {
             ControlButtons()
                 .padding(.top, 56)
             Spacer().frame(height: 24)
-            robotWithJoints
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            tiltJog
+            HStack(spacing: 12) {
+                robotWithJoints
+                tiltIndicator
+                    .frame(width: 40)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            holdButton
         }
         .padding(.horizontal, 8)
         .padding(.bottom, 16)
@@ -211,52 +215,42 @@ struct JointControlPanel: View {
 
     private var isJogging: Bool { jogTimer != nil }
 
-    private var tiltJog: some View {
-        VStack(spacing: 10) {
-            Text("TILT PHONE FORWARD/BACKWARD TO ADJUST")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundColor(accent)
-
-            tiltIndicator
-
-            holdButton
-        }
-    }
-
     private var tiltIndicator: some View {
         GeometryReader { geo in
-            let usable = geo.size.width - 20
-            let deadzoneWidth = CGFloat(deadzone / maxTilt) * usable
+            let usable = geo.size.height - 20
+            let deadzoneHeight = CGFloat(deadzone / maxTilt) * usable
             let delta = currentPitch
             let normalized = max(-1.0, min(1.0, delta / maxTilt))
-            let dotOffset = CGFloat(normalized) * (usable / 2)
+            // Positive pitch (top edge tipped toward the user) drives the dot
+            // upward so its direction of travel matches the sign of the jog
+            // velocity applied to the selected joint.
+            let dotOffset = -CGFloat(normalized) * (usable / 2)
 
             ZStack {
                 Capsule()
                     .fill(trackFill)
-                    .frame(height: 18)
+                    .frame(width: 18)
                 Rectangle()
                     .fill(subtleText.opacity(0.25))
-                    .frame(width: deadzoneWidth, height: 18)
+                    .frame(width: 18, height: deadzoneHeight)
                 Rectangle()
                     .fill(subtleText.opacity(0.5))
-                    .frame(width: 2, height: 18)
+                    .frame(width: 18, height: 2)
                 Circle()
                     .fill(isJogging ? accent : subtleText)
                     .frame(width: 20, height: 20)
-                    .offset(x: dotOffset)
+                    .offset(y: dotOffset)
                     .animation(.linear(duration: 0.05), value: dotOffset)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-        .frame(height: 22)
     }
 
     private var holdButton: some View {
         ZStack {
             RoundedRectangle(cornerRadius: cornerRadius)
                 .fill(isJogging ? accent : Color.white)
-                .frame(height: 64)
+                .frame(height: 96)
                 .overlay(
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .stroke(isJogging ? Color.clear : cardBorder, lineWidth: 1.5)
@@ -274,7 +268,7 @@ struct JointControlPanel: View {
             if viewModel.isResetting {
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .fill(Color.black.opacity(0.75))
-                    .frame(height: 64)
+                    .frame(height: 96)
                     .overlay(
                         Text("Resetting…")
                             .font(.system(size: 22, weight: .bold))
