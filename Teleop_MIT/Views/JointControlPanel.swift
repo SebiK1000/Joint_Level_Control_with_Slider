@@ -109,16 +109,16 @@ struct JointControlPanel: View {
     /// Origin is top-left of the image. Cards sit next to each joint (not on top of
     /// it) in empty space around the arm.
     private static let anchors: [Int: CGPoint] = [
-        1: CGPoint(x: 0.65, y: 0.85),   // BASE — right of the base plate
-        2: CGPoint(x: 0.62, y: 0.55),   // SHOULDER — right of the shoulder joint
-        3: CGPoint(x: 0.13, y: 0.20),   // ELBOW — above-left of the elbow joint
+        1: CGPoint(x: 0.55, y: 0.85),   // BASE — right of the base plate
+        2: CGPoint(x: 0.62, y: 0.65),   // SHOULDER — right of the shoulder joint
+        3: CGPoint(x: 0.13, y: 0.13),   // ELBOW — above-left of the elbow joint
         4: CGPoint(x: 0.42, y: 0.05),   // WRIST 1 — above wrist 1
-        5: CGPoint(x: 0.80, y: 0.05),   // WRIST 2 — above wrist 2
-        6: CGPoint(x: 0.92, y: 0.62),   // WRIST 3 — below the gripper (safest clear spot)
+        5: CGPoint(x: 0.72, y: -0.04),   // WRIST 2 — above wrist 2
+        6: CGPoint(x: 0.92, y: 0.50),   // WRIST 3 — below the gripper (safest clear spot)
     ]
 
-    /// Native aspect ratio (width / height) of the RobotArm asset (802 × 1077).
-    private let robotAspect: CGFloat = 802.0 / 1077.0
+    /// Native aspect ratio (width / height) of the RobotArm asset (642 × 832).
+    private let robotAspect: CGFloat = 642.0 / 832.0
 
     // MARK: - Body
 
