@@ -114,11 +114,11 @@ struct JointControlPanel: View {
         3: CGPoint(x: 0.13, y: 0.20),   // ELBOW — above-left of the elbow joint
         4: CGPoint(x: 0.42, y: 0.05),   // WRIST 1 — above wrist 1
         5: CGPoint(x: 0.80, y: 0.05),   // WRIST 2 — above wrist 2
-        6: CGPoint(x: 0.92, y: 0.45),   // WRIST 3 — below the gripper (safest clear spot)
+        6: CGPoint(x: 0.92, y: 0.62),   // WRIST 3 — below the gripper (safest clear spot)
     ]
 
-    /// Native aspect ratio (width / height) of the RobotArm asset (1020 × 1086).
-    private let robotAspect: CGFloat = 1020.0 / 1086.0
+    /// Native aspect ratio (width / height) of the RobotArm asset (802 × 1077).
+    private let robotAspect: CGFloat = 802.0 / 1077.0
 
     // MARK: - Body
 
@@ -226,9 +226,9 @@ struct JointControlPanel: View {
                 let deadzoneHeight = CGFloat(deadzone / maxTilt) * usable
                 let delta = currentPitch
                 let normalized = max(-1.0, min(1.0, delta / maxTilt))
-                // Positive pitch (top edge tipped toward the user) drives the dot
-                // upward so its direction of travel matches the sign of the jog
-                // velocity applied to the selected joint.
+                // Positive pitch (top edge tipped toward the user) drives the
+                // dot upward toward the "−" icon; the joint angle is decreased
+                // in that direction (see the sign flip in tickJog()).
                 let dotOffset = -CGFloat(normalized) * (usable / 2)
 
                 ZStack {
@@ -356,7 +356,11 @@ struct JointControlPanel: View {
         }
         let range = maxTilt - deadzone
         let linear = max(-1.0, min(1.0, signed / range))
-        let velocity = linear * maxJogSpeed
+        // Tilting the top of the phone toward the user decreases the joint
+        // angle; tilting it away increases it. The dot direction is preserved,
+        // so the dot moves toward the "−" icon at the top when angle is
+        // decreasing and toward the "+" icon at the bottom when increasing.
+        let velocity = -linear * maxJogSpeed
 
         let current = selected.angle
         let newAngle = selected.clamp(current + velocity * dt)
