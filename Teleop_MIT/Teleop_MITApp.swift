@@ -1,15 +1,21 @@
 import SwiftUI
+import UIKit
 
 @main
 struct TeleoperationApp: App {
     @StateObject private var viewModel = TeleopViewModel()
 
+    init() {
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
     var body: some Scene {
-        WindowGroup {   
+        WindowGroup {
             ZStack{
-             
-                ContentView()
+                Color.white
+                    .edgesIgnoringSafeArea(.all)
                 JointControlPanel()
+                ContentView()
             }
             .environmentObject(viewModel)
         }

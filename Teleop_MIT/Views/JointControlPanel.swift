@@ -109,12 +109,12 @@ struct JointControlPanel: View {
     /// Origin is top-left of the image. Cards sit next to each joint (not on top of
     /// it) in empty space around the arm.
     private static let anchors: [Int: CGPoint] = [
-        1: CGPoint(x: 0.57, y: 0.85),   // BASE — right of the base joint
-        2: CGPoint(x: 0.6, y: 0.60),   // SHOULDER — right of the shoulder joint
-        3: CGPoint(x: 0.15, y: 0.20),   // ELBOW — snug left of the elbow joint
+        1: CGPoint(x: 0.65, y: 0.85),   // BASE — right of the base plate
+        2: CGPoint(x: 0.62, y: 0.55),   // SHOULDER — right of the shoulder joint
+        3: CGPoint(x: 0.13, y: 0.20),   // ELBOW — above-left of the elbow joint
         4: CGPoint(x: 0.42, y: 0.05),   // WRIST 1 — above wrist 1
-        5: CGPoint(x: 0.80, y: -0.05),   // WRIST 2 — above wrist 2
-        6: CGPoint(x: 0.75, y: 0.35),   // WRIST 3 — right of wrist 3
+        5: CGPoint(x: 0.80, y: 0.05),   // WRIST 2 — above wrist 2
+        6: CGPoint(x: 0.92, y: 0.45),   // WRIST 3 — below the gripper (safest clear spot)
     ]
 
     /// Native aspect ratio (width / height) of the RobotArm asset (1020 × 1086).
@@ -169,23 +169,29 @@ struct JointControlPanel: View {
     @ViewBuilder
     private func jointCard(for joint: Joint) -> some View {
         let isSelected = joint.id == selectedID
-        Text(joint.name)
-            .font(.system(size: 12, weight: .heavy))
-            .lineLimit(1)
-            .minimumScaleFactor(0.95)
-            .foregroundColor(isSelected ? .white : title)
-            .padding(.horizontal, 3)
-            .padding(.vertical, 5)
-            .frame(width: 69, height: 34)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(isSelected ? accent : Color.white)
-                    .shadow(color: Color.black.opacity(0.18), radius: 3, y: 1)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(isSelected ? Color.clear : cardBorder, lineWidth: 1.5)
-            )
+        VStack(spacing: 2) {
+            Text(joint.name)
+                .font(.system(size: 12, weight: .heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.9)
+            Text("\(joint.angleText)°")
+                .font(.system(size: 11, weight: .heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.9)
+        }
+        .foregroundColor(isSelected ? .white : title)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 4)
+        .frame(width: 86, height: 42)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(isSelected ? accent : Color.white)
+                .shadow(color: Color.black.opacity(0.18), radius: 3, y: 1)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(isSelected ? Color.clear : cardBorder, lineWidth: 1.5)
+        )
     }
 
     // MARK: - Tilt jog (velocity-mode: device pitch commands °/s)
