@@ -64,13 +64,13 @@ struct JointControlPanel: View {
         ]
 
         static let franka: [Joint] = [
-            Joint(id: 1, angle: -35, minAngle: -166, maxAngle: 166),
-            Joint(id: 2, angle:  30, minAngle: -101, maxAngle: 101),
-            Joint(id: 3, angle:  75, minAngle: -166, maxAngle: 166),
-            Joint(id: 4, angle: -90, minAngle: -176, maxAngle:  -4),
-            Joint(id: 5, angle:  45, minAngle: -166, maxAngle: 166),
-            Joint(id: 6, angle:  10, minAngle:   -1, maxAngle: 215),
-            Joint(id: 7, angle:   0, minAngle: -166, maxAngle: 166),
+            Joint(id: 1, angle: -35, minAngle: -360, maxAngle: 360),
+            Joint(id: 2, angle:  30, minAngle: -360, maxAngle: 360),
+            Joint(id: 3, angle:  75, minAngle: -360, maxAngle: 360),
+            Joint(id: 4, angle: -90, minAngle: -360, maxAngle: 360),
+            Joint(id: 5, angle:  45, minAngle: -360, maxAngle: 360),
+            Joint(id: 6, angle:  10, minAngle: -360, maxAngle: 360),
+            Joint(id: 7, angle:   0, minAngle: -360, maxAngle: 360),
         ]
 
         /// Target joint angles applied by the Reset button.
@@ -216,33 +216,43 @@ struct JointControlPanel: View {
     private var isJogging: Bool { jogTimer != nil }
 
     private var tiltIndicator: some View {
-        GeometryReader { geo in
-            let usable = geo.size.height - 20
-            let deadzoneHeight = CGFloat(deadzone / maxTilt) * usable
-            let delta = currentPitch
-            let normalized = max(-1.0, min(1.0, delta / maxTilt))
-            // Positive pitch (top edge tipped toward the user) drives the dot
-            // upward so its direction of travel matches the sign of the jog
-            // velocity applied to the selected joint.
-            let dotOffset = -CGFloat(normalized) * (usable / 2)
+        VStack(spacing: 10) {
+            Image(systemName: "minus.circle.fill")
+                .font(.system(size: 18))
+                .foregroundColor(subtleText)
 
-            ZStack {
-                Capsule()
-                    .fill(trackFill)
-                    .frame(width: 18)
-                Rectangle()
-                    .fill(subtleText.opacity(0.25))
-                    .frame(width: 18, height: deadzoneHeight)
-                Rectangle()
-                    .fill(subtleText.opacity(0.5))
-                    .frame(width: 18, height: 2)
-                Circle()
-                    .fill(isJogging ? accent : subtleText)
-                    .frame(width: 20, height: 20)
-                    .offset(y: dotOffset)
-                    .animation(.linear(duration: 0.05), value: dotOffset)
+            GeometryReader { geo in
+                let usable = geo.size.height - 20
+                let deadzoneHeight = CGFloat(deadzone / maxTilt) * usable
+                let delta = currentPitch
+                let normalized = max(-1.0, min(1.0, delta / maxTilt))
+                // Positive pitch (top edge tipped toward the user) drives the dot
+                // upward so its direction of travel matches the sign of the jog
+                // velocity applied to the selected joint.
+                let dotOffset = -CGFloat(normalized) * (usable / 2)
+
+                ZStack {
+                    Capsule()
+                        .fill(trackFill)
+                        .frame(width: 18)
+                    Rectangle()
+                        .fill(subtleText.opacity(0.25))
+                        .frame(width: 18, height: deadzoneHeight)
+                    Rectangle()
+                        .fill(subtleText.opacity(0.5))
+                        .frame(width: 18, height: 2)
+                    Circle()
+                        .fill(isJogging ? accent : subtleText)
+                        .frame(width: 20, height: 20)
+                        .offset(y: dotOffset)
+                        .animation(.linear(duration: 0.05), value: dotOffset)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+
+            Image(systemName: "plus.circle.fill")
+                .font(.system(size: 18))
+                .foregroundColor(subtleText)
         }
     }
 
@@ -358,9 +368,8 @@ struct JointControlPanel: View {
 }
 
 
+
 #Preview {
     JointControlPanel()
         .environmentObject(TeleopViewModel())
 }
-
-
