@@ -24,6 +24,11 @@ class TeleopViewModel: ObservableObject {
     /// is locked and a "Resetting" overlay is shown.
     @Published var isResetting = false
 
+    /// True while a timed task trial is in progress. Toggled by `beginTask` /
+    /// `endTask`; used by the top-bar task button to switch its label.
+    @Published var taskInProgress = false
+    private var taskStartTime: Date?
+
     // MARK: Network Passthroughs
     @Published var isConnected = false
     @Published var serverIP: String = "" {
@@ -93,6 +98,29 @@ class TeleopViewModel: ObservableObject {
 
     func sendCommand(_ command: TeleopCommand) {
         networkManager.sendCommand(command)
+    }
+
+    /// Mark the start of a timed task trial. Emits `<TaskStart> <unixEpoch>`;
+    /// ROS1 side should timestamp receipt with `rospy.Time.now()` for accurate
+    /// cross-topic correlation (iOS/ROS clocks are not synchronized).
+    func beginTask() {
+        let now = Date()
+        taskStartTime = now
+        taskInProgress = true
+        networkManager.sendData("\(TeleopCommand.taskStart.rawValue) \(now.timeIntervalSince1970)")
+    }
+
+    /// Mark the end of a timed task trial. Emits `<TaskEnd> <unixEpoch> <elapsedSeconds>`.
+    /// The elapsed value is iOS-local (from the matching `beginTask` call).
+    func endTask() {
+        guard let start = taskStartTime else { return }
+        let now = Date()
+        let elapsed = now.timeIntervalSince(start)
+        networkManager.sendData(
+            "\(TeleopCommand.taskEnd.rawValue) \(now.timeIntervalSince1970) \(String(format: "%.3f", elapsed))"
+        )
+        taskStartTime = nil
+        taskInProgress = false
     }
 
     /// Reset all joint angles to the configured home pose and notify the robot.

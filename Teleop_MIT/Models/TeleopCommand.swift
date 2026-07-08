@@ -6,4 +6,6 @@ enum TeleopCommand: String {
     case track = "<Track>"
     case gripper = "<Gripper>"
     case reset = "<Reset>"
+    case taskStart = "<TaskStart>"
+    case taskEnd = "<TaskEnd>"
 }

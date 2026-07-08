@@ -3,84 +3,52 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject var viewModel: TeleopViewModel
     @State private var showSettings = false
-    @State private var isTimerRunning = false
-    @State private var elapsedSeconds = 0
-    @State private var timerTask: Task<Void, Never>?
-
-    private var formattedElapsedTime: String {
-        let minutes = elapsedSeconds / 60
-        let seconds = elapsedSeconds % 60
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-
-    private func toggleTimer() {
-        if isTimerRunning {
-            timerTask?.cancel()
-            timerTask = nil
-            isTimerRunning = false
-        } else {
-            elapsedSeconds = 0
-            isTimerRunning = true
-            timerTask = Task {
-                while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 1_000_000_000)
-                    if Task.isCancelled { break }
-                    elapsedSeconds += 1
-                }
-            }
-        }
-    }
 
     var body: some View {
         VStack {
-            ZStack {
-                HStack {
-                    Circle()
-                        .fill(viewModel.isConnected ? Color.green : Color.red)
-                        .frame(width: 12, height: 12)
-                    Text(viewModel.isConnected ? "Connected" : "Disconnected")
-                        .foregroundColor(.white)
+            HStack {
+                Circle()
+                    .fill(viewModel.isConnected ? Color.green : Color.red)
+                    .frame(width: 12, height: 12)
+                Text(viewModel.isConnected ? "Connected" : "Disconnected")
+                    .foregroundColor(.white)
+                    .font(.caption)
+                    .bold()
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.black.opacity(0.6))
+                    .cornerRadius(8)
+
+                Spacer()
+
+                Button(action: {
+                    if viewModel.taskInProgress {
+                        viewModel.endTask()
+                    } else {
+                        viewModel.beginTask()
+                    }
+                }) {
+                    Text(viewModel.taskInProgress ? "Task Completed" : "Start Task")
                         .font(.caption)
                         .bold()
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(viewModel.taskInProgress ? Color.black.opacity(0.6) : Color.black.opacity(0.6))
+                        .clipShape(Capsule())
+                }
+
+                Button(action: {
+                    withAnimation {
+                        showSettings.toggle()
+                    }
+                }) {
+                    Image(systemName: "gearshape.fill")
+                        .foregroundColor(.white)
+                        .padding(10)
                         .background(Color.black.opacity(0.6))
-                        .cornerRadius(8)
-
-                    Spacer()
-
-                    Button(action: {
-                        withAnimation {
-                            showSettings.toggle()
-                        }
-                    }) {
-                        Image(systemName: "gearshape.fill")
-                            .foregroundColor(.white)
-                            .padding(10)
-                            .background(Color.black.opacity(0.6))
-                            .clipShape(Circle())
-                    }
+                        .clipShape(Circle())
                 }
-
-                HStack(spacing: 8) {
-                    Button(action: {
-                        toggleTimer()
-                    }) {
-                        Text(isTimerRunning ? "Stop" : "Start")
-                            .foregroundColor(.white)
-                            .font(.caption)
-                            .bold()
-                    }
-                    Text(formattedElapsedTime)
-                        .foregroundColor(.white)
-                        .font(.caption)
-                        .bold()
-                        .monospacedDigit()
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Color.black.opacity(0.6))
-                .cornerRadius(8)
             }
             .padding(.horizontal)
 
